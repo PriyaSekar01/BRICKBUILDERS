@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#0d2137">
+    <meta name="theme-color" content="#101827">
     <link rel="icon" href="/images/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="/images/favicon.png">
     <title>Project Admin | BRICKBUILDERS</title>
-    <link rel="stylesheet" href="css/style.css?v=20261217-navy">
-    <link rel="stylesheet" href="css/admin.css?v=20261217-navy">
+    <link rel="stylesheet" href="css/style.css?v=20261217-evening">
+    <link rel="stylesheet" href="css/admin.css?v=20261217-evening">
     <script src="js/admin.js" defer></script>
 </head>
 <body class="admin-page">
@@ -34,7 +34,7 @@
                 <input type="password" name="password" autocomplete="current-password"
                        required minlength="8">
             </label>
-            <button class="btn btn-primary" type="submit"><span>Sign in</span></button>
+            <button class="btn btn-primary btn-gold" type="submit"><span>Sign in</span></button>
         </form>
 
         <section id="adminDashboard" hidden aria-labelledby="adminTitle">
@@ -69,7 +69,7 @@
                         </label>
                         <p class="admin-help">Up to 12 JPEG, PNG, or WebP photos. Large images are resized automatically.</p>
                         <div id="imagePreview" class="admin-preview" aria-live="polite"></div>
-                        <button id="addProjectButton" class="btn btn-primary" type="submit"><span>Upload and add project</span></button>
+                        <button id="addProjectButton" class="btn btn-primary btn-gold" type="submit"><span>Upload and add project</span></button>
                     </form>
                 </section>
 
@@ -93,7 +93,7 @@
                             <input id="existingProjectTitle" name="title" type="text"
                                    maxlength="80" required>
                         </label>
-                        <button id="renameProjectButton" class="btn btn-primary" type="submit"><span>Save name</span></button>
+                        <button id="renameProjectButton" class="btn btn-primary btn-gold" type="submit"><span>Save name</span></button>
                     </form>
                     <button id="deleteProjectButton" class="admin-delete-project" type="button" disabled>
                         Delete entire project
@@ -114,7 +114,7 @@
                             Choose a project, then add photos as new slides.
                         </p>
                         <div id="additionalImagePreview" class="admin-preview" aria-live="polite"></div>
-                        <button id="addPhotosButton" class="btn btn-primary" type="submit"><span>Add photos to project</span></button>
+                        <button id="addPhotosButton" class="btn btn-primary btn-gold" type="submit"><span>Add photos to project</span></button>
                     </form>
                 </section>
             </div>

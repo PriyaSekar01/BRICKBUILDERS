@@ -15,7 +15,13 @@ TESTIMONIALS
 The comments are illustrative samples and are labelled as such on the page. Replace them in index.html with approved customer feedback, then remove the note.
 
 COLOURS
-All colours are set once, in :root at the top of css/style.css. The public site has no page animation and no JavaScript libraries.
+All colours are set once, in :root at the top of css/style.css. The public site uses no JavaScript libraries. Animation is CSS plus small functions in js/script.js, and is switched off for visitors who prefer reduced motion.
+
+HERO LIGHTS
+The glows in the hero sit on the light fittings in images/site/hero-home.webp. If that picture changes, update the left/top percentages in .hero-lights in index.html.
+
+PROJECT FILTERS
+Projects with design, elevation, plan or 3D in their name appear under "Designs"; all others appear under "On site".
 
 CONTACT FORM ON VERCEL
 The contact form sends to the Vercel function at /api/contact. To enable email delivery, add these environment variables in Vercel Project Settings > Environment Variables, then redeploy:

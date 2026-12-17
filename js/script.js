@@ -1,6 +1,7 @@
 /* =========================================================
-   BRICKBUILDERS: menu, project gallery and enquiry form.
-   No libraries and no page animation.
+   BRICKBUILDERS: opening sequence, scroll motion, project
+   gallery and enquiry form. No libraries. All motion is
+   switched off for visitors who prefer reduced motion.
    ========================================================= */
 
 "use strict";
@@ -10,6 +11,9 @@ const mainNav = document.getElementById("mainNav");
 const contactForm = document.getElementById("contactForm");
 const yearElement = document.getElementById("year");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+const root = document.documentElement;
 
 const PROJECT_HASH = "#project/";
 
@@ -45,7 +49,7 @@ function initMobileMenu() {
             menuToggle?.focus();
         }
     });
-    window.matchMedia("(min-width: 961px)").addEventListener("change", closeMobileMenu);
+    window.matchMedia("(min-width: 941px)").addEventListener("change", closeMobileMenu);
 }
 
 /* ---------------------------------------------------------
@@ -154,15 +158,85 @@ function createProjectCard(project) {
     const meta = document.createElement("span");
     meta.className = "project-meta";
     meta.textContent = describeMedia(project);
-    caption.append(title, meta);
+    const open = document.createElement("span");
+    open.className = "project-open";
+    open.setAttribute("aria-hidden", "true");
+    open.textContent = "View project";
+    caption.append(title, meta, open);
 
     link.append(media, caption);
     card.append(link);
     return card;
 }
 
-function renderProjects() {
-    document.querySelector(".projects-grid")?.replaceChildren(...projects.map(createProjectCard));
+/* The gallery has no category field, so the project name decides: "Elevation designs" is a design */
+const CATEGORIES = [
+    { label: "All work", includes: () => true },
+    { label: "On site", includes: (project) => !isDesign(project) },
+    { label: "Designs", includes: (project) => isDesign(project) }
+];
+
+function isDesign(project) {
+    return /\b(design|designs|elevation|elevations|plan|plans|3d)\b/i.test(project.title);
+}
+
+function renderProjects(category = CATEGORIES[0]) {
+    const grid = document.querySelector(".projects-grid");
+    if (!grid) return;
+    grid.replaceChildren(...projects.filter(category.includes).map(createProjectCard));
+    updateTally();
+}
+
+function initFilters() {
+    const filters = document.querySelector(".filters");
+    if (!filters || !CATEGORIES.every(({ includes }) => projects.some(includes))) return;
+
+    filters.replaceChildren(...CATEGORIES.map((category, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = category.label;
+        button.setAttribute("aria-pressed", String(index === 0));
+        button.addEventListener("click", () => {
+            [...filters.children].forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+            if (document.startViewTransition && !reducedMotion) {
+                document.startViewTransition(() => renderProjects(category));
+            } else {
+                renderProjects(category);
+            }
+        });
+        return button;
+    }));
+    filters.hidden = false;
+}
+
+/* Real figures only: counted from the gallery */
+function updateTally() {
+    const figures = {
+        projects: projects.length,
+        media: projects.reduce((total, project) => total + getSlides(project).length, 0)
+    };
+    document.querySelectorAll("[data-count]").forEach((element) => {
+        element.textContent = String(figures[element.dataset.count]);
+    });
+}
+
+function countUp() {
+    const tally = document.querySelector(".tally");
+    if (!tally || reducedMotion || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver((entries, observer) => {
+        if (!entries[0].isIntersecting) return;
+        observer.disconnect();
+        const items = [...tally.querySelectorAll("[data-count]")].map((element) => [element, Number(element.textContent)]);
+        const start = performance.now();
+        const step = (now) => {
+            const progress = Math.min(1, (now - start) / 1400);
+            items.forEach(([element, value]) => {
+                element.textContent = String(Math.round(value * (1 - (1 - progress) ** 3)));
+            });
+            if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }, { threshold: 0.6 }).observe(tally);
 }
 
 async function loadUploadedProjects() {
@@ -293,7 +367,7 @@ const viewer = {
         document.body.classList.remove("viewer-open");
         /* Going back in history can jump to an earlier section: stay at the gallery */
         const position = this.returnTo;
-        requestAnimationFrame(() => setTimeout(() => window.scrollTo(0, position), 0));
+        requestAnimationFrame(() => setTimeout(() => window.scrollTo({ top: position, behavior: "instant" }), 0));
     },
 
     renderBricks() {
@@ -432,10 +506,224 @@ function initContactForm() {
 }
 
 /* ---------------------------------------------------------
+   OPENING: loader, then the house lights come on
+   --------------------------------------------------------- */
+
+async function playOpening() {
+    const loader = document.getElementById("loader");
+    const heroImage = document.querySelector(".hero-scene img");
+    const firstVisit = !root.classList.contains("seen") && !reducedMotion;
+    const started = performance.now();
+
+    const ring = loader?.querySelector(".loader-ring");
+    const count = loader?.querySelector(".loader-count");
+    const essentials = [
+        document.fonts?.load('1em "Marcellus"'),
+        document.fonts?.load('1em "Archivo"'),
+        heroImage?.decode()
+    ];
+    let done = 0;
+    const advance = () => {
+        done += 1;
+        const share = done / essentials.length;
+        if (ring) ring.style.strokeDashoffset = String(100 - share * 100);
+        if (count) count.textContent = `${Math.round(share * 100)}%`;
+    };
+    const ready = Promise.all(essentials.map((item) => Promise.resolve(item).catch(() => {}).then(advance)));
+
+    await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 3500))]);
+    if (firstVisit) {
+        /* Long enough for the ring to close, never longer */
+        await new Promise((resolve) => setTimeout(resolve, Math.max(0, 1100 - (performance.now() - started))));
+    }
+    root.classList.add("lit");
+    try {
+        sessionStorage.setItem("brickbuilders-seen", "1");
+    } catch {
+        /* Private browsing: the loader simply shows again */
+    }
+    setTimeout(() => loader?.remove(), 1200);
+}
+
+/* ---------------------------------------------------------
+   SCROLL: header, reveals, parallax
+   --------------------------------------------------------- */
+
+function initHeader() {
+    const header = document.getElementById("siteHeader");
+    const hero = document.querySelector(".hero");
+    if (!header || !hero || !("IntersectionObserver" in window)) {
+        header?.classList.add("solid");
+        return;
+    }
+    const sentinel = document.createElement("div");
+    sentinel.className = "header-sentinel";
+    hero.prepend(sentinel);
+    new IntersectionObserver(([entry]) => header.classList.toggle("solid", !entry.isIntersecting)).observe(sentinel);
+
+    const links = [...document.querySelectorAll("#mainNav a:not(.btn)")];
+    const spy = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        const link = links.find((item) => item.hash === `#${entry.target.id}`);
+        if (entry.isIntersecting) link?.setAttribute("aria-current", "true");
+        else link?.removeAttribute("aria-current");
+    }), { rootMargin: "-45% 0px -55% 0px" });
+    links.forEach((link) => {
+        const section = document.querySelector(link.hash);
+        if (section) spy.observe(section);
+    });
+}
+
+function initReveals() {
+    if (reducedMotion || !("IntersectionObserver" in window)) return;
+    root.classList.add("motion");
+    const observer = new IntersectionObserver((entries) => {
+        entries.filter((entry) => entry.isIntersecting).forEach((entry, index) => {
+            entry.target.style.setProperty("--delay", `${Math.min(index, 5) * 90}ms`);
+            entry.target.classList.add("in");
+            observer.unobserve(entry.target);
+        });
+    }, { rootMargin: "0px 0px -9% 0px" });
+    document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+}
+
+function initParallax() {
+    if (reducedMotion || !("IntersectionObserver" in window)) return;
+    const items = [...document.querySelectorAll("[data-parallax]")].map((element) => ({
+        element,
+        box: element.parentElement,
+        rate: Number(element.dataset.parallax),
+        visible: false
+    }));
+    let queued = false;
+
+    const update = () => {
+        queued = false;
+        const middle = window.innerHeight / 2;
+        const active = items.filter((item) => item.visible);
+        /* Read everything first, then write: no layout thrashing */
+        const offsets = active.map(({ box, rate }) => {
+            const bounds = box.getBoundingClientRect();
+            return rate < 0 ? bounds.top * rate : (bounds.top + bounds.height / 2 - middle) * -rate;
+        });
+        active.forEach(({ element }, index) => {
+            element.style.setProperty("--shift", `${offsets[index].toFixed(1)}px`);
+        });
+    };
+    const request = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+    };
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            items.filter((item) => item.box === entry.target).forEach((item) => { item.visible = entry.isIntersecting; });
+        });
+        request();
+    }, { rootMargin: "10% 0px" });
+    items.forEach(({ box }) => observer.observe(box));
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request, { passive: true });
+}
+
+/* ---------------------------------------------------------
+   LIGHT: gold motes in the hero, a soft lantern at the pointer
+   --------------------------------------------------------- */
+
+function initMotes() {
+    const canvas = document.querySelector(".hero-motes");
+    const context = canvas?.getContext("2d");
+    if (!context || reducedMotion || !("IntersectionObserver" in window)) return;
+
+    const motes = Array.from({ length: finePointer ? 44 : 22 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        radius: 0.6 + Math.random() * 1.7,
+        rise: 0.006 + Math.random() * 0.012,
+        sway: Math.random() * Math.PI * 2,
+        pulse: 0.4 + Math.random() * 0.8
+    }));
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let previous = 0;
+
+    const resize = () => {
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    const draw = (now) => {
+        const elapsed = Math.min(0.05, (now - previous) / 1000);
+        previous = now;
+        const seconds = now / 1000;
+        context.clearRect(0, 0, width, height);
+        context.fillStyle = "#f0d9a6";
+        motes.forEach((mote) => {
+            mote.y -= mote.rise * elapsed;
+            if (mote.y < -0.02) mote.y = 1.02;
+            context.globalAlpha = (0.16 + 0.4 * (0.5 + 0.5 * Math.sin(seconds * mote.pulse + mote.sway))) * Math.min(1, mote.y * 3);
+            context.beginPath();
+            context.arc(mote.x * width + Math.sin(seconds * 0.22 + mote.sway) * 22, mote.y * height, mote.radius, 0, Math.PI * 2);
+            context.fill();
+        });
+        frame = requestAnimationFrame(draw);
+    };
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        if (!entry.isIntersecting) return;
+        previous = performance.now();
+        frame = requestAnimationFrame(draw);
+    }).observe(canvas);
+}
+
+function initLantern() {
+    const lantern = document.querySelector(".lantern");
+    if (!lantern || reducedMotion || !finePointer) return;
+    let x = 0;
+    let y = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let running = false;
+
+    const follow = () => {
+        x += (targetX - x) * 0.12;
+        y += (targetY - y) * 0.12;
+        lantern.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        running = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.5;
+        if (running) requestAnimationFrame(follow);
+    };
+    document.addEventListener("pointermove", (event) => {
+        targetX = event.clientX;
+        targetY = event.clientY;
+        lantern.classList.toggle("on", Boolean(event.target.closest?.("[data-dark]")));
+        if (!running) {
+            running = true;
+            requestAnimationFrame(follow);
+        }
+    }, { passive: true });
+    root.addEventListener("pointerleave", () => lantern.classList.remove("on"));
+}
+
+/* ---------------------------------------------------------
    INIT
    --------------------------------------------------------- */
 
 if (yearElement) yearElement.textContent = String(new Date().getFullYear());
+playOpening();
+initHeader();
 initMobileMenu();
+initReveals();
+initParallax();
+initMotes();
+initLantern();
 initContactForm();
-loadUploadedProjects().then(() => viewer.init());
+loadUploadedProjects().then(() => {
+    initFilters();
+    countUp();
+    viewer.init();
+});
