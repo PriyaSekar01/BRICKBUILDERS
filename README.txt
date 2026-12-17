@@ -1,16 +1,19 @@
-BRICKBUILDERS — GLASSMORPHISM WEBSITE
+BRICKBUILDERS WEBSITE
 
 Open this folder in VS Code. Live Server can preview the static page, but it does not run the Vercel email API. Use `npx vercel dev` to test the website and `/api/contact` together.
 
-IMPORTANT LOGO
-The original logo image was not included in the assets available to me, so this version uses a clean BB monogram in the header/footer instead of a broken image. If you have the original logo.jpg, place it at:
+HOW THE SITE IS PUT TOGETHER
+There is no build step. index.html, css/style.css and js/script.js are the public site; admin.html, css/admin.css and js/admin.js are the admin page, which also uses css/style.css.
 
-    images/logo.jpg
+    js/vendor/      GSAP, ScrollTrigger, SplitText and Lenis (self-hosted)
+    fonts/          Archivo variable font (self-hosted)
+    images/site/    Optimised photographs used by the page design itself
+    images/         Photographs and videos used by the project gallery
 
-Then I can switch the header/footer to use the exact logo artwork.
+Each project has its own link in the form /#project/<project id>. If /api/projects cannot be reached, the site shows FALLBACK_PROJECTS from js/script.js. When CSS or JS changes, update the ?v= value in index.html and admin.html so returning visitors get the new files.
 
-FIX INCLUDED
-The hero heading previously displayed one character per line because the letter-animation spans were inheriting display:block. That CSS conflict has been fixed: each character is now inline-block, while the two heading lines remain block-level.
+TESTIMONIALS
+The comments are illustrative samples and are labelled as such on the page. Replace them in index.html with approved customer feedback, then remove the note and the "Illustrative sample" labels.
 
 CONTACT FORM ON VERCEL
 The contact form sends to the Vercel function at /api/contact. To enable email delivery, add these environment variables in Vercel Project Settings > Environment Variables, then redeploy:

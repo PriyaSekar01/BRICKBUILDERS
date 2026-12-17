@@ -4,22 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#090b0f">
+    <meta name="theme-color" content="#161718">
     <link rel="icon" href="/images/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" href="/images/favicon.png">
     <title>Project Admin | BRICKBUILDERS</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/style.css?v=20261217-brickwork">
+    <link rel="stylesheet" href="css/admin.css?v=20261217-brickwork">
     <script src="js/admin.js" defer></script>
 </head>
 <body class="admin-page">
     <main class="admin-shell">
-        <a class="admin-back-link" href="/#projects">
-            <span aria-hidden="true">←</span> Back to BRICKBUILDERS
-        </a>
+        <div class="admin-topbar">
+            <img src="images/site/logo.webp" width="440" height="279" alt="BRICKBUILDERS">
+            <a class="admin-back-link" href="/#projects">
+                <span aria-hidden="true">←</span> Back to website
+            </a>
+        </div>
 
         <header class="admin-header">
-            <p class="admin-eyebrow"><span></span> BRICKBUILDERS / STUDIO</p>
             <h1 id="adminTitle">Project gallery</h1>
             <p class="admin-intro">A clear space to publish new work and keep your project gallery up to date.</p>
         </header>
@@ -32,13 +34,12 @@
                 <input type="password" name="password" autocomplete="current-password"
                        required minlength="8">
             </label>
-            <button class="btn btn-primary" type="submit">Sign in</button>
+            <button class="btn btn-primary" type="submit"><span>Sign in</span></button>
         </form>
 
         <section id="adminDashboard" hidden aria-labelledby="adminTitle">
             <div class="admin-dashboard-heading">
                 <div>
-                    <p class="admin-section-label">YOUR WORKSPACE</p>
                     <h2>Projects</h2>
                 </div>
                 <button id="adminLogout" class="admin-quiet-button" type="button">
@@ -49,9 +50,7 @@
             <div class="admin-card-grid">
                 <section class="admin-card glass-panel" aria-labelledby="addProjectTitle">
                     <div class="admin-card-heading">
-                        <span class="admin-card-number">01</span>
                         <div>
-                            <p class="admin-section-label">PUBLISH SOMETHING NEW</p>
                             <h2 id="addProjectTitle">Add a project</h2>
                         </div>
                     </div>
@@ -70,17 +69,13 @@
                         </label>
                         <p class="admin-help">Up to 12 JPEG, PNG, or WebP photos. Large images are resized automatically.</p>
                         <div id="imagePreview" class="admin-preview" aria-live="polite"></div>
-                        <button id="addProjectButton" class="btn btn-primary" type="submit">
-                            Upload and add project <span aria-hidden="true">→</span>
-                        </button>
+                        <button id="addProjectButton" class="btn btn-primary" type="submit"><span>Upload and add project</span></button>
                     </form>
                 </section>
 
                 <section class="admin-card glass-panel admin-existing-projects" aria-labelledby="existingProjectsTitle">
                     <div class="admin-card-heading">
-                        <span class="admin-card-number">02</span>
                         <div>
-                            <p class="admin-section-label">UPDATE YOUR GALLERY</p>
                             <h2 id="existingProjectsTitle">Manage projects</h2>
                         </div>
                     </div>
@@ -98,9 +93,7 @@
                             <input id="existingProjectTitle" name="title" type="text"
                                    maxlength="80" required>
                         </label>
-                        <button id="renameProjectButton" class="btn btn-primary" type="submit">
-                            Save name
-                        </button>
+                        <button id="renameProjectButton" class="btn btn-primary" type="submit"><span>Save name</span></button>
                     </form>
                     <button id="deleteProjectButton" class="admin-delete-project" type="button" disabled>
                         Delete entire project
@@ -121,16 +114,14 @@
                             Choose a project, then add photos as new slides.
                         </p>
                         <div id="additionalImagePreview" class="admin-preview" aria-live="polite"></div>
-                        <button id="addPhotosButton" class="btn btn-primary" type="submit">
-                            Add photos to project <span aria-hidden="true">→</span>
-                        </button>
+                        <button id="addPhotosButton" class="btn btn-primary" type="submit"><span>Add photos to project</span></button>
                     </form>
                 </section>
             </div>
         </section>
 
         <p id="adminStatus" class="admin-status" role="status" aria-live="polite"></p>
-        <footer class="admin-footer">BRICKBUILDERS <span>•</span> PROJECT MANAGEMENT</footer>
+        <footer class="admin-footer">BRICKBUILDERS project management</footer>
     </main>
 </body>
 </html>
