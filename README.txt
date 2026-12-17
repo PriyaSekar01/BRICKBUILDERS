@@ -5,15 +5,17 @@ Open this folder in VS Code. Live Server can preview the static page, but it doe
 HOW THE SITE IS PUT TOGETHER
 There is no build step. index.html, css/style.css and js/script.js are the public site; admin.html, css/admin.css and js/admin.js are the admin page, which also uses css/style.css.
 
-    js/vendor/      GSAP, ScrollTrigger, SplitText and Lenis (self-hosted)
-    fonts/          Archivo variable font (self-hosted)
+    fonts/          Marcellus and Archivo (self-hosted)
     images/site/    Optimised photographs used by the page design itself
     images/         Photographs and videos used by the project gallery
 
 Each project has its own link in the form /#project/<project id>. If /api/projects cannot be reached, the site shows FALLBACK_PROJECTS from js/script.js. When CSS or JS changes, update the ?v= value in index.html and admin.html so returning visitors get the new files.
 
 TESTIMONIALS
-The comments are illustrative samples and are labelled as such on the page. Replace them in index.html with approved customer feedback, then remove the note and the "Illustrative sample" labels.
+The comments are illustrative samples and are labelled as such on the page. Replace them in index.html with approved customer feedback, then remove the note.
+
+COLOURS
+All colours are set once, in :root at the top of css/style.css. The public site has no page animation and no JavaScript libraries.
 
 CONTACT FORM ON VERCEL
 The contact form sends to the Vercel function at /api/contact. To enable email delivery, add these environment variables in Vercel Project Settings > Environment Variables, then redeploy:
